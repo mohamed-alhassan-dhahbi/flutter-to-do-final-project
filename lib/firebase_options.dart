@@ -33,10 +33,7 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -50,21 +47,30 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDDeTykT3FDZ9Du0Oktg5pPEZMKm18Vels',
-    appId: '1:844186732686:web:eadeaaa74cb109ae28a1df',
-    messagingSenderId: '844186732686',
-    projectId: 'gestion-grandeurs-2026',
-    authDomain: 'gestion-grandeurs-2026.firebaseapp.com',
-    databaseURL: 'https://gestion-grandeurs-2026-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'gestion-grandeurs-2026.firebasestorage.app',
+    apiKey: 'AIzaSyAKHrz8E0b6l0jHSVS-KZzPDGUPtphO6r0',
+    appId: '1:174760761249:web:67a514de901d8418d85de0',
+    messagingSenderId: '174760761249',
+    projectId: 'todoapp-bec8f',
+    authDomain: 'todoapp-bec8f.firebaseapp.com',
+    storageBucket: 'todoapp-bec8f.firebasestorage.app',
+    measurementId: 'G-MD9T57KJHD',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAIKkvMTsyriEgCg5Ns3wdCdPKJ_hzHMjE',
-    appId: '1:844186732686:android:096d527a5e9d2b4128a1df',
-    messagingSenderId: '844186732686',
-    projectId: 'gestion-grandeurs-2026',
-    databaseURL: 'https://gestion-grandeurs-2026-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'gestion-grandeurs-2026.firebasestorage.app',
+    apiKey: 'AIzaSyB691qQrWZy_QsDNV5OmD1809oCu3yFVdI',
+    appId: '1:174760761249:android:9d50b0206a95e6ded85de0',
+    messagingSenderId: '174760761249',
+    projectId: 'todoapp-bec8f',
+    storageBucket: 'todoapp-bec8f.firebasestorage.app',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyAKHrz8E0b6l0jHSVS-KZzPDGUPtphO6r0',
+    appId: '1:174760761249:web:6e77ada705475ab5d85de0',
+    messagingSenderId: '174760761249',
+    projectId: 'todoapp-bec8f',
+    authDomain: 'todoapp-bec8f.firebaseapp.com',
+    storageBucket: 'todoapp-bec8f.firebasestorage.app',
+    measurementId: 'G-4WEEM40LBD',
   );
 }
