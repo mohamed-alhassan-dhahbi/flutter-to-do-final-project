@@ -8,6 +8,7 @@ import 'package:todo_app_2026/features/auth/data/datasources/user_data_source.da
 import 'package:todo_app_2026/features/auth/data/models/user_model.dart';
 import 'package:todo_app_2026/features/auth/domain/entities/user_entity.dart';
 import 'package:todo_app_2026/features/auth/domain/repositories/user_repository.dart';
+import 'package:todo_app_2026/core/failures/profile_failures.dart';
 
 
 class UserRepositoryImpl implements UserRepository {
@@ -78,7 +79,9 @@ class UserRepositoryImpl implements UserRepository {
           return Left(SignInUserNotFoundFailure() as Failure);
         } else if (e.code == 'wrong-password') {
           return Left(SignInWrongPwdFailure() as Failure);
-        } else {
+        } else if (e.code == 'invalid-credential') {
+          return Left(InvalidCredentialFailure());
+         } else {
           return Left(SignInFailure() as Failure);
         }
       } catch (e) {
@@ -99,28 +102,103 @@ class UserRepositoryImpl implements UserRepository {
     }
   }
 
-  @override
-  Future<Either<Failure, Unit>> updateUser(
-    UserEntity user,
-  ) async {
-    UserModel userModel = UserModel(
+    @override
+  Future<Either<Failure, Unit>> updateUser(UserEntity user) {
+    final userModel = UserModel(
       uid: user.uid,
       name: user.name,
       email: user.email,
       profileURL: user.profilURL,
       password: user.password,
     );
-    if (await networkInfo.isConnected) {
-      await authService.currentUser?.updateDisplayName(
-        userModel.name,
-      );
+    return _runProfileAction(() => userDataSource.updateProfile(userModel));
+  }
 
-      await authService.currentUser?.updatePhotoURL(
-        userModel.profilURL,
+  // ---- Profile ----
+  @override
+  Future<Either<Failure, UserEntity>> getCurrentUser() async {
+    try {
+      // offline: show the cached user instead of failing
+      final user = await userDataSource.getCurrentUser(
+        refresh: await networkInfo.isConnected,
       );
-      return Right(unit);
-    } else {
+      return Right(user);
+    } on FirebaseException catch (e) {
+      return Left(_mapProfileError(e));
+    } catch (_) {
+      return Left(ProfileFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> changeEmail(
+    String newEmail,
+    String currentPassword,
+  ) {
+    return _runProfileAction(
+      () => userDataSource.changeEmail(newEmail, currentPassword),
+    );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> changePassword(
+    String newPassword,
+    String currentPassword,
+  ) {
+    return _runProfileAction(
+      () => userDataSource.changePassword(newPassword, currentPassword),
+    );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteAccount(String currentPassword) {
+    return _runProfileAction(
+      () => userDataSource.deleteAccount(currentPassword),
+    );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deactivateAccount(String currentPassword) {
+    return _runProfileAction(
+      () => userDataSource.deactivateAccount(currentPassword),
+    );
+  }
+
+  // network check + error handling shared by all profile writes
+  Future<Either<Failure, Unit>> _runProfileAction(
+    Future<void> Function() action,
+  ) async {
+    if (!await networkInfo.isConnected) {
       return Left(OfflineFailure());
+    }
+    try {
+      await action();
+      return const Right(unit);
+    } on FirebaseException catch (e) {
+      // FirebaseAuthException and Firestore errors
+      return Left(_mapProfileError(e));
+    } catch (_) {
+      return Left(ProfileFailure());
+    }
+  }
+
+  Failure _mapProfileError(FirebaseException e) {
+    switch (e.code) {
+      case 'wrong-password':
+      case 'invalid-credential':
+        return ProfileWrongPasswordFailure();
+      case 'email-already-in-use':
+        return ProfileEmailUsedFailure();
+      case 'invalid-email':
+      case 'invalid-new-email':
+        return ProfileInvalidEmailFailure();
+      case 'weak-password':
+        return ProfileWeakPasswordFailure();
+      case 'network-request-failed':
+      case 'unavailable':
+        return OfflineFailure();
+      default:
+        return ProfileFailure();
     }
   }
 }

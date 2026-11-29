@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart'; // ← NOUVEAU
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:get_it/get_it.dart';
@@ -14,7 +14,7 @@ import 'package:todo_app_2026/features/auth/domain/usecases/sign_in_user.dart';
 import 'package:todo_app_2026/features/auth/domain/usecases/sign_out_user.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/register/register_bloc.dart';
-// ===== NOUVEAUX imports : feature Tasks (étudiant B) =====
+// ===== Imports : feature Tasks (étudiant B) =====
 import 'package:todo_app_2026/features/tasks/data/datasources/task_remote_data_source.dart';
 import 'package:todo_app_2026/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:todo_app_2026/features/tasks/domain/repositories/task_repository.dart';
@@ -24,9 +24,19 @@ import 'package:todo_app_2026/features/tasks/domain/usecases/get_task.dart';
 import 'package:todo_app_2026/features/tasks/domain/usecases/get_tasks.dart';
 import 'package:todo_app_2026/features/tasks/domain/usecases/update_task.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/tasks/tasks_bloc.dart';
-//
+// ===== Fin imports Tasks =====
 import 'package:todo_app_2026/features/tasks/presentation/blocs/bloc/switchtheme_bloc.dart';
 import 'package:todo_app_2026/firebase_options.dart';
+// ===== Imports : feature Profil (étudiant A) =====
+import 'package:todo_app_2026/features/auth/domain/usecases/change_email.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/change_password.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/deactivate_account.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/delete_account.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/get_current_user.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/update_user.dart';
+import 'package:todo_app_2026/features/auth/presentation/blocs/profile/profile_bloc.dart';
+
+// ===== Fin imports Profil =====
 
 final sl = GetIt.instance;
 
@@ -41,6 +51,10 @@ Future<void> init() async {
 
   // Core
   sl.registerLazySingleton<NetwortkInfo>(() => NetwortkInfoImpl(sl()));
+
+  // Firestore (ajouté par l'étudiant A, utilisé aussi par Tasks)
+  sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
+
   sl.registerLazySingleton(() => InternetConnectionChecker.createInstance());
 
   // find and instanciate AppRouter
@@ -53,7 +67,7 @@ Future<void> init() async {
   //data: datasource
   // Datasources
   sl.registerLazySingleton<UserDataSource>(
-    () => UserDataSourceImpl(authService: sl()),
+    () => UserDataSourceImpl(authService: sl(), firestore: sl()),
   );
   //repository
   sl.registerLazySingleton<UserRepository>(
@@ -82,7 +96,8 @@ Future<void> init() async {
   // ============================================================
   // ===== Feature Tasks (étudiant B) =====
   // ============================================================
-  // Firestore : le "if" évite une erreur si l'étudiant C l'enregistre aussi.
+  // Firestore est déjà enregistré plus haut ; le "if" évite l'erreur
+  // "already registered" si quelqu'un l'enregistre aussi ailleurs.
   if (!sl.isRegistered<FirebaseFirestore>()) {
     sl.registerLazySingleton<FirebaseFirestore>(
       () => FirebaseFirestore.instance,
