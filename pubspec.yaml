@@ -22,7 +22,6 @@ dependencies:
   internet_connection_checker: ^3.0.1
   validators: ^3.0.0
   cloud_firestore: ^6.10.2
-  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

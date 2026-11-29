@@ -10,6 +10,7 @@ import 'package:todo_app_2026/features/tasks/presentation/screens/add_task_scree
 import 'package:todo_app_2026/features/tasks/presentation/screens/detail_task_screen.dart';
 import 'package:todo_app_2026/features/tasks/presentation/screens/edit_task_screen.dart';
 import 'package:todo_app_2026/features/tasks/presentation/screens/tasks_screen.dart';
+import 'package:todo_app_2026/features/categories/presentation/screens/categories_screen.dart';
 import 'package:todo_app_2026/features/tasks/presentation/widgets/toolbar_action_theme_widget.dart';
 
 class AppRouter {
@@ -67,6 +68,10 @@ class AppRouter {
                   case 1:
                     context.go(AppRoutes.profile);
                     break;
+                  // --- Catégories (étudiante C) ---
+                  case 2:
+                    context.go(AppRoutes.categories);
+                    break;
                 }
               },
               items: const [
@@ -74,6 +79,11 @@ class AppRouter {
                 BottomNavigationBarItem(
                   icon: Icon(Icons.person),
                   label: 'Profile',
+                ),
+                // --- Catégories (étudiante C) ---
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.category),
+                  label: 'Catégories',
                 ),
               ],
             ),
@@ -117,6 +127,14 @@ class AppRouter {
               return const ProfileScreen();
             },
           ),
+          // --- Catégories (étudiante C) ---
+          GoRoute(
+            path: AppRoutes.categories,
+            name: 'categories',
+            builder: (context, state) {
+              return const CategoriesScreen();
+            },
+          ),
         ],
       ),
       GoRoute(
@@ -140,6 +158,7 @@ class AppRouter {
 int _calculateIndex(String location) {
   if (location.startsWith('/tasks')) return 0;
   if (location.startsWith('/profile')) return 1;
+  if (location.startsWith('/categories')) return 2;
   return 0;
 }
 
