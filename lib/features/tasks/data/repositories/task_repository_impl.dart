@@ -8,6 +8,7 @@ import 'package:todo_app_2026/features/tasks/data/datasources/task_remote_data_s
 import 'package:todo_app_2026/features/tasks/data/models/task_model.dart';
 import 'package:todo_app_2026/features/tasks/domain/entities/task_entity.dart';
 import 'package:todo_app_2026/features/tasks/domain/repositories/task_repository.dart';
+import 'dart:async';
 
 class TaskRepositoryImpl implements TaskRepository {
   final TaskRemoteDataSource remoteDataSource;
@@ -21,11 +22,11 @@ class TaskRepositoryImpl implements TaskRepository {
   /// Vérifie la connexion, exécute l'action et transforme les exceptions
   /// en Failure (même modèle que UserRepositoryImpl).
   Future<Either<Failure, T>> _safeCall<T>(Future<T> Function() action) async {
-    if (!await networkInfo.isConnected) {
-      return Left(OfflineFailure());
-    }
     try {
-      return Right(await action());
+      // Firestore gère déjà le hors-ligne : pas de test de connexion avant.
+      return Right(await action().timeout(const Duration(seconds: 10)));
+    } on TimeoutException {
+      return Left(OfflineFailure());
     } on TaskNotAuthenticatedException {
       return Left(TaskNotAuthenticatedFailure());
     } on TaskNotFoundException {
@@ -33,6 +34,7 @@ class TaskRepositoryImpl implements TaskRepository {
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') return Left(TaskPermissionFailure());
       if (e.code == 'not-found') return Left(TaskNotFoundFailure());
+      if (e.code == 'unavailable') return Left(OfflineFailure());
       return Left(ServerFailure());
     } catch (_) {
       return Left(ServerFailure());

@@ -35,7 +35,6 @@ import 'package:todo_app_2026/features/auth/domain/usecases/delete_account.dart'
 import 'package:todo_app_2026/features/auth/domain/usecases/get_current_user.dart';
 import 'package:todo_app_2026/features/auth/domain/usecases/update_user.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/profile/profile_bloc.dart';
-
 // ===== Fin imports Profil =====
 
 final sl = GetIt.instance;
@@ -52,7 +51,7 @@ Future<void> init() async {
   // Core
   sl.registerLazySingleton<NetwortkInfo>(() => NetwortkInfoImpl(sl()));
 
-  // Firestore (ajouté par l'étudiant A, utilisé aussi par Tasks)
+  // Firestore (utilisé par Profil et Tasks)
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
 
   sl.registerLazySingleton(() => InternetConnectionChecker.createInstance());
@@ -65,7 +64,6 @@ Future<void> init() async {
 
   //Feature Auth
   //data: datasource
-  // Datasources
   sl.registerLazySingleton<UserDataSource>(
     () => UserDataSourceImpl(authService: sl(), firestore: sl()),
   );
@@ -96,14 +94,6 @@ Future<void> init() async {
   // ============================================================
   // ===== Feature Tasks (étudiant B) =====
   // ============================================================
-  // Firestore est déjà enregistré plus haut ; le "if" évite l'erreur
-  // "already registered" si quelqu'un l'enregistre aussi ailleurs.
-  if (!sl.isRegistered<FirebaseFirestore>()) {
-    sl.registerLazySingleton<FirebaseFirestore>(
-      () => FirebaseFirestore.instance,
-    );
-  }
-
   // Data : source de données + dépôt
   sl.registerLazySingleton<TaskRemoteDataSource>(
     () => TaskRemoteDataSourceImpl(firestore: sl(), authService: sl()),
@@ -130,4 +120,28 @@ Future<void> init() async {
     ),
   );
   // ===== Fin Feature Tasks =====
+
+  // ============================================================
+  // ===== Feature Profil (étudiant A) =====
+  // ============================================================
+  // Cas d'utilisation
+  sl.registerLazySingleton(() => GetCurrentUserUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateUserUseCase(sl()));
+  sl.registerLazySingleton(() => ChangeEmailUseCase(sl()));
+  sl.registerLazySingleton(() => ChangePasswordUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteAccountUseCase(sl()));
+  sl.registerLazySingleton(() => DeactivateAccountUseCase(sl()));
+
+  // Profile Bloc
+  sl.registerLazySingleton(
+    () => ProfileBloc(
+      getCurrentUserUseCase: sl(),
+      updateUserUseCase: sl(),
+      changeEmailUseCase: sl(),
+      changePasswordUseCase: sl(),
+      deleteAccountUseCase: sl(),
+      deactivateAccountUseCase: sl(),
+    ),
+  );
+  // ===== Fin Feature Profil =====
 }

@@ -135,30 +135,37 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
   }
 
   /// Case à cocher : modification silencieuse (pas de SnackBar de succès).
-  Future<void> _onToggleTask(
+   Future<void> _onToggleTask(
     ToggleTaskCompletedEvent event,
     Emitter<TasksState> emit,
   ) async {
-    emit(state.copyWith(actionStatus: TaskActionStatus.idle));
     final updated = event.task.copyWith(isCompleted: !event.task.isCompleted);
+
+    // 1. On met l'écran à jour tout de suite.
+    emit(
+      state.copyWith(
+        tasks: _replaceTask(state.tasks, updated),
+        selectedTask: state.selectedTask?.id == updated.id ? updated : null,
+        actionStatus: TaskActionStatus.idle,
+      ),
+    );
+
+    // 2. On enregistre sur Firestore ; en cas d'échec on annule.
     final result = await updateTaskUseCase(updated);
     result.fold(
       (failure) => emit(
         state.copyWith(
+          tasks: _replaceTask(state.tasks, event.task),
+          selectedTask: state.selectedTask?.id == updated.id
+              ? event.task
+              : null,
           actionStatus: TaskActionStatus.failure,
           message: _mapFailureToMessage(failure),
         ),
       ),
-      (_) => emit(
-        state.copyWith(
-          tasks: _replaceTask(state.tasks, updated),
-          selectedTask: state.selectedTask?.id == updated.id ? updated : null,
-          actionStatus: TaskActionStatus.idle,
-        ),
-      ),
+      (_) {},
     );
   }
-
   // ------------------------------------------------------------ SUPPRIMER
   Future<void> _onDeleteTask(
     DeleteTaskEvent event,
