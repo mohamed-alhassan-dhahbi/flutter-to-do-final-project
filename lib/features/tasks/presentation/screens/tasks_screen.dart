@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:todo_app_2026/core/strings/task_strings.dart';
 import 'package:todo_app_2026/core/utils/snack_bar_message.dart';
 import 'package:todo_app_2026/core/widgets/loading_widget.dart';
+import 'package:todo_app_2026/features/categories/presentation/blocs/categories/categories_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/tasks/tasks_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/widgets/confirm_delete_dialog.dart';
 import 'package:todo_app_2026/features/tasks/presentation/widgets/task_screen_header.dart';
@@ -22,6 +23,8 @@ class _TasksScreenState extends State<TasksScreen> {
     super.initState();
     // À chaque ouverture de l'écran, on charge les tâches depuis Firestore.
     context.read<TasksBloc>().add(const LoadTasksEvent());
+    // Les catégories servent à afficher l'étiquette de chaque tâche.
+    context.read<CategoriesBloc>().add(LoadCategoriesEvent());
   }
 
   void _onActionChanged(BuildContext context, TasksState state) {
@@ -78,13 +81,20 @@ class _TasksScreenState extends State<TasksScreen> {
                     child: Text(TASK_EMPTY_LIST, textAlign: TextAlign.center),
                   );
                 }
+                final categories = categoriesFromState(
+                  context.watch<CategoriesBloc>().state,
+                );
                 return ListView.builder(
                   padding: const EdgeInsets.only(top: 8, bottom: 80),
                   itemCount: state.tasks.length,
                   itemBuilder: (context, index) {
                     final task = state.tasks[index];
+                    final category = categories
+                        .where((c) => c.id == task.categoryId)
+                        .firstOrNull;
                     return TaskTile(
                       task: task,
+                      category: category,
                       onTap: () => context.pushNamed(
                         'detail_task',
                         pathParameters: {'id': task.id},

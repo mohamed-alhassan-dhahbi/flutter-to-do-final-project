@@ -153,12 +153,6 @@ Future<void> init() async {
   );
 
   // ===== Feature Catégories (étudiante C) =====
-  // Firestore peut déjà être enregistré par un coéquipier : on évite le doublon.
-  if (!sl.isRegistered<FirebaseFirestore>()) {
-    sl.registerLazySingleton<FirebaseFirestore>(
-      () => FirebaseFirestore.instance,
-    );
-  }
   //data: datasource
   sl.registerLazySingleton<CategoryDataSource>(
     () => CategoryDataSourceImpl(firestore: sl(), authService: sl()),

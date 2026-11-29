@@ -35,3 +35,7 @@ const TASK_NOT_FOUND = 'Tâche introuvable';
 const TASK_NOT_AUTHENTICATED = 'Veuillez vous reconnecter';
 const TASK_PERMISSION_DENIED = 'Accès refusé aux données';
 const TASK_UNKNOWN_ERROR = 'Une erreur est survenue';
+
+// --- Catégories dans les tâches (phase 2) ---
+const TASK_CATEGORY_LABEL = 'Catégorie';
+const TASK_NO_CATEGORY = 'Aucune catégorie';
