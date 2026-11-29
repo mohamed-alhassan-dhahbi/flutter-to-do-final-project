@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todo_app_2026/core/router/app_router.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/register/register_bloc.dart';
+import 'package:todo_app_2026/features/categories/presentation/blocs/categories/categories_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/bloc/switchtheme_bloc.dart';
 
 
@@ -33,6 +34,7 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(create: (context) => di.sl<RegisterBloc>()),
         BlocProvider(create: (context) => di.sl<AuthBloc>()),
+        BlocProvider(create: (context) => di.sl<CategoriesBloc>()), // Catégories (étudiante C)
       ],
       child: BlocBuilder<SwitchthemeBloc, SwitchthemeState>(
         builder: (context, state) {

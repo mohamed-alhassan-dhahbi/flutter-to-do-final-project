@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:get_it/get_it.dart';
@@ -14,6 +15,14 @@ import 'package:todo_app_2026/features/auth/domain/usecases/sign_out_user.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/register/register_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/bloc/switchtheme_bloc.dart';
+import 'package:todo_app_2026/features/categories/data/datasources/category_data_source.dart';
+import 'package:todo_app_2026/features/categories/data/repositories/category_repository_impl.dart';
+import 'package:todo_app_2026/features/categories/domain/repositories/category_repository.dart';
+import 'package:todo_app_2026/features/categories/domain/usecases/add_category.dart';
+import 'package:todo_app_2026/features/categories/domain/usecases/delete_category.dart';
+import 'package:todo_app_2026/features/categories/domain/usecases/get_categories.dart';
+import 'package:todo_app_2026/features/categories/domain/usecases/update_category.dart';
+import 'package:todo_app_2026/features/categories/presentation/blocs/categories/categories_bloc.dart';
 import 'package:todo_app_2026/firebase_options.dart';
 
 final sl = GetIt.instance;
@@ -73,5 +82,35 @@ Future<void> init() async {
   //Register Bloc
   sl.registerLazySingleton(
     () => RegisterBloc(registerUserUseCase: sl()),
+  );
+
+  // ===== Feature Catégories (étudiante C) =====
+  // Firestore peut déjà être enregistré par un coéquipier : on évite le doublon.
+  if (!sl.isRegistered<FirebaseFirestore>()) {
+    sl.registerLazySingleton<FirebaseFirestore>(
+      () => FirebaseFirestore.instance,
+    );
+  }
+  //data: datasource
+  sl.registerLazySingleton<CategoryDataSource>(
+    () => CategoryDataSourceImpl(firestore: sl(), authService: sl()),
+  );
+  //repository
+  sl.registerLazySingleton<CategoryRepository>(
+    () => CategoryRepositoryImpl(dataSource: sl(), networkInfo: sl()),
+  );
+  //use cases
+  sl.registerLazySingleton(() => GetCategories(sl()));
+  sl.registerLazySingleton(() => AddCategory(sl()));
+  sl.registerLazySingleton(() => UpdateCategory(sl()));
+  sl.registerLazySingleton(() => DeleteCategory(sl()));
+  //Categories Bloc
+  sl.registerLazySingleton(
+    () => CategoriesBloc(
+      getCategories: sl(),
+      addCategory: sl(),
+      updateCategory: sl(),
+      deleteCategory: sl(),
+    ),
   );
 }
