@@ -14,6 +14,17 @@ import 'package:todo_app_2026/features/auth/domain/usecases/sign_in_user.dart';
 import 'package:todo_app_2026/features/auth/domain/usecases/sign_out_user.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/register/register_bloc.dart';
+// ===== Imports : feature Tasks (étudiant B) =====
+import 'package:todo_app_2026/features/tasks/data/datasources/task_remote_data_source.dart';
+import 'package:todo_app_2026/features/tasks/data/repositories/task_repository_impl.dart';
+import 'package:todo_app_2026/features/tasks/domain/repositories/task_repository.dart';
+import 'package:todo_app_2026/features/tasks/domain/usecases/add_task.dart';
+import 'package:todo_app_2026/features/tasks/domain/usecases/delete_task.dart';
+import 'package:todo_app_2026/features/tasks/domain/usecases/get_task.dart';
+import 'package:todo_app_2026/features/tasks/domain/usecases/get_tasks.dart';
+import 'package:todo_app_2026/features/tasks/domain/usecases/update_task.dart';
+import 'package:todo_app_2026/features/tasks/presentation/blocs/tasks/tasks_bloc.dart';
+// ===== Fin imports Tasks =====
 import 'package:todo_app_2026/features/tasks/presentation/blocs/bloc/switchtheme_bloc.dart';
 import 'package:todo_app_2026/features/categories/data/datasources/category_data_source.dart';
 import 'package:todo_app_2026/features/categories/data/repositories/category_repository_impl.dart';
@@ -24,14 +35,21 @@ import 'package:todo_app_2026/features/categories/domain/usecases/get_categories
 import 'package:todo_app_2026/features/categories/domain/usecases/update_category.dart';
 import 'package:todo_app_2026/features/categories/presentation/blocs/categories/categories_bloc.dart';
 import 'package:todo_app_2026/firebase_options.dart';
+// ===== Imports : feature Profil (étudiant A) =====
+import 'package:todo_app_2026/features/auth/domain/usecases/change_email.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/change_password.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/deactivate_account.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/delete_account.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/get_current_user.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/update_user.dart';
+import 'package:todo_app_2026/features/auth/presentation/blocs/profile/profile_bloc.dart';
+// ===== Fin imports Profil =====
 
 final sl = GetIt.instance;
 
 Future<void> init() async {
   // Initialize Firebase first
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Register Auth service
   sl.registerLazySingleton<AuthService>(
@@ -39,12 +57,12 @@ Future<void> init() async {
   );
 
   // Core
-  sl.registerLazySingleton<NetwortkInfo>(
-    () => NetwortkInfoImpl(sl()),
-  );
-  sl.registerLazySingleton(
-    () => InternetConnectionChecker.createInstance(),
-  );
+  sl.registerLazySingleton<NetwortkInfo>(() => NetwortkInfoImpl(sl()));
+
+  // Firestore (utilisé par Profil et Tasks)
+  sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
+
+  sl.registerLazySingleton(() => InternetConnectionChecker.createInstance());
 
   // find and instanciate AppRouter
   sl.registerLazySingleton(() => AppRouter(authBloc: sl()));
@@ -54,9 +72,8 @@ Future<void> init() async {
 
   //Feature Auth
   //data: datasource
-  // Datasources
   sl.registerLazySingleton<UserDataSource>(
-    () => UserDataSourceImpl(authService: sl()),
+    () => UserDataSourceImpl(authService: sl(), firestore: sl()),
   );
   //repository
   sl.registerLazySingleton<UserRepository>(
@@ -80,8 +97,59 @@ Future<void> init() async {
     ),
   );
   //Register Bloc
+  sl.registerLazySingleton(() => RegisterBloc(registerUserUseCase: sl()));
+
+  // ============================================================
+  // ===== Feature Tasks (étudiant B) =====
+  // ============================================================
+  // Data : source de données + dépôt
+  sl.registerLazySingleton<TaskRemoteDataSource>(
+    () => TaskRemoteDataSourceImpl(firestore: sl(), authService: sl()),
+  );
+  sl.registerLazySingleton<TaskRepository>(
+    () => TaskRepositoryImpl(remoteDataSource: sl(), networkInfo: sl()),
+  );
+
+  // Cas d'utilisation
+  sl.registerLazySingleton(() => GetTasks(sl()));
+  sl.registerLazySingleton(() => GetTaskById(sl()));
+  sl.registerLazySingleton(() => AddTask(sl()));
+  sl.registerLazySingleton(() => UpdateTask(sl()));
+  sl.registerLazySingleton(() => DeleteTask(sl()));
+
+  // Tasks Bloc
   sl.registerLazySingleton(
-    () => RegisterBloc(registerUserUseCase: sl()),
+    () => TasksBloc(
+      getTasksUseCase: sl(),
+      getTaskByIdUseCase: sl(),
+      addTaskUseCase: sl(),
+      updateTaskUseCase: sl(),
+      deleteTaskUseCase: sl(),
+    ),
+  );
+  // ===== Fin Feature Tasks =====
+
+  // ============================================================
+  // ===== Feature Profil (étudiant A) =====
+  // ============================================================
+  // Cas d'utilisation
+  sl.registerLazySingleton(() => GetCurrentUserUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateUserUseCase(sl()));
+  sl.registerLazySingleton(() => ChangeEmailUseCase(sl()));
+  sl.registerLazySingleton(() => ChangePasswordUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteAccountUseCase(sl()));
+  sl.registerLazySingleton(() => DeactivateAccountUseCase(sl()));
+
+  // Profile Bloc
+  sl.registerLazySingleton(
+    () => ProfileBloc(
+      getCurrentUserUseCase: sl(),
+      updateUserUseCase: sl(),
+      changeEmailUseCase: sl(),
+      changePasswordUseCase: sl(),
+      deleteAccountUseCase: sl(),
+      deactivateAccountUseCase: sl(),
+    ),
   );
 
   // ===== Feature Catégories (étudiante C) =====

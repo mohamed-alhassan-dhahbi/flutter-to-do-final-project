@@ -8,27 +8,21 @@ import 'package:todo_app_2026/core/strings/failures.dart';
 import 'package:todo_app_2026/features/auth/domain/entities/user_entity.dart';
 import 'package:todo_app_2026/features/auth/domain/usecases/register_user.dart';
 
-
 part 'register_event.dart';
 part 'register_state.dart';
 
 class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
   RegisterUserUseCase registerUserUseCase;
-  RegisterBloc({required this.registerUserUseCase})
-    : super(RegisterInitial()) {
+  RegisterBloc({required this.registerUserUseCase}) : super(RegisterInitial()) {
     on<RegisterUserEvent>((event, emit) async {
       // traitement en cours
       emit(RegisterUserPendingState());
 
-      final failureOrDoneRegister = await registerUserUseCase(
-        event.user,
-      );
+      final failureOrDoneRegister = await registerUserUseCase(event.user);
 
       failureOrDoneRegister.fold(
         (left) => emit(
-          RegisterUserFailState(
-            message: _mapRegisterFailureToMessage(left),
-          ),
+          RegisterUserFailState(message: _mapRegisterFailureToMessage(left)),
         ),
         (_) => emit(RegisterUserSuccessState()),
       );
@@ -36,22 +30,15 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
   }
 
   String _mapRegisterFailureToMessage(Failure failure) {
-    switch (failure.runtimeType) {
+    switch (failure) {
       case OfflineFailure():
         return OFFLINE_FAILURE_MESSAGE;
       case RegisterUserWeakPwdFailure():
         return REGISTER_USER_WEAK_PWD;
-      case RegisterUserUsedEmailFailure:
+      case RegisterUserUsedEmailFailure():
         return REGISTER_USER_EMAIL_USED;
       default:
         return "Erreur inconnue...";
     }
-  }
-
-  @override
-  Stream<RegisterState> mapEventToState(
-    RegisterEvent event,
-  ) async* {
-    // TODO: implement mapEventToState
   }
 }

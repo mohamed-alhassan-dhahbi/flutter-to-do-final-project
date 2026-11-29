@@ -6,10 +6,8 @@ import 'package:equatable/equatable.dart';
 part 'switchtheme_event.dart';
 part 'switchtheme_state.dart';
 
-class SwitchthemeBloc
-    extends Bloc<SwitchthemeEvent, SwitchthemeState> {
-  SwitchthemeBloc()
-    : super(const SwitchthemeInitial(themeValue: true)) {
+class SwitchthemeBloc extends Bloc<SwitchthemeEvent, SwitchthemeState> {
+  SwitchthemeBloc() : super(const SwitchthemeInitial(themeValue: true)) {
     on<SwitchthemeEvent>((event, emit) {
       if (event is SwitchLightThemeEvent) {
         emit(const SwitchthemeState(themeValue: true));
@@ -17,12 +15,5 @@ class SwitchthemeBloc
         emit(const SwitchthemeState(themeValue: false));
       }
     });
-  }
-
-  @override
-  Stream<SwitchthemeState> mapEventToState(
-    SwitchthemeEvent event,
-  ) async* {
-    // TODO: implement mapEventToState
   }
 }
