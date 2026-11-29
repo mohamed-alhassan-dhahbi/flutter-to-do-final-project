@@ -8,6 +8,9 @@ class TaskEntity extends Equatable {
   final bool isDeleted;
   final DateTime createdAt;
 
+  /// Catégorie de la tâche (null = sans catégorie). Utilisé en phase 2.
+  final String? categoryId;
+
   const TaskEntity({
     required this.id,
     required this.title,
@@ -15,7 +18,29 @@ class TaskEntity extends Equatable {
     this.isCompleted = false,
     this.isDeleted = false,
     required this.createdAt,
+    this.categoryId,
   });
+
+
+  TaskEntity copyWith({
+    String? title,
+    String? description,
+    bool? isCompleted,
+    bool? isDeleted,
+    String? categoryId,
+    bool clearDescription = false,
+    bool clearCategoryId = false,
+  }) {
+    return TaskEntity(
+      id: id,
+      title: title ?? this.title,
+      description: clearDescription ? null : (description ?? this.description),
+      isCompleted: isCompleted ?? this.isCompleted,
+      isDeleted: isDeleted ?? this.isDeleted,
+      createdAt: createdAt,
+      categoryId: clearCategoryId ? null : (categoryId ?? this.categoryId),
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -25,5 +50,6 @@ class TaskEntity extends Equatable {
     isCompleted,
     isDeleted,
     createdAt,
+    categoryId,
   ];
 }

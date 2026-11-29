@@ -12,8 +12,6 @@ import 'package:todo_app_2026/features/tasks/presentation/screens/edit_task_scre
 import 'package:todo_app_2026/features/tasks/presentation/screens/tasks_screen.dart';
 import 'package:todo_app_2026/features/tasks/presentation/widgets/toolbar_action_theme_widget.dart';
 
-
-
 class AppRouter {
   final AuthBloc authBloc;
 
@@ -28,8 +26,7 @@ class AppRouter {
       final currentLocation = state.matchedLocation;
 
       final loggingIn =
-          currentLocation == '/login' ||
-          currentLocation == '/register';
+          currentLocation == '/login' || currentLocation == '/register';
 
       if (authState is UnAuthenticatedState && !loggingIn) {
         return '/login';
@@ -52,9 +49,7 @@ class AppRouter {
                 const ActionThemeButton(),
                 IconButton(
                   onPressed: () {
-                    BlocProvider.of<AuthBloc>(
-                      context,
-                    ).add(LogoutEvent());
+                    BlocProvider.of<AuthBloc>(context).add(LogoutEvent());
                     //Navigate.......
                   },
                   icon: const Icon(Icons.logout),
@@ -63,9 +58,7 @@ class AppRouter {
             ),
             body: child,
             bottomNavigationBar: BottomNavigationBar(
-              currentIndex: _calculateIndex(
-                state.matchedLocation,
-              ),
+              currentIndex: _calculateIndex(state.matchedLocation),
               onTap: (index) {
                 switch (index) {
                   case 0:
@@ -77,10 +70,7 @@ class AppRouter {
                 }
               },
               items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.list),
-                  label: 'Tasks',
-                ),
+                BottomNavigationBarItem(icon: Icon(Icons.list), label: 'Tasks'),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.person),
                   label: 'Profile',
@@ -104,18 +94,20 @@ class AppRouter {
               return const AddTaskScreen();
             },
           ),
+          // ← MODIFIÉ : on lit :id dans l'URL et on le passe à l'écran
           GoRoute(
             path: AppRoutes.detailTask,
             name: 'detail_task',
             builder: (context, state) {
-              return const DetailTaskScreen();
+              return DetailTaskScreen(taskId: state.pathParameters['id']!);
             },
           ),
+          // ← MODIFIÉ : même principe pour la modification
           GoRoute(
             path: AppRoutes.editTask,
             name: 'edit_task',
             builder: (context, state) {
-              return const EditTaskScreen();
+              return EditTaskScreen(taskId: state.pathParameters['id']!);
             },
           ),
           GoRoute(

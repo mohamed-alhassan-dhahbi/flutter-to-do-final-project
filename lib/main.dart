@@ -4,7 +4,7 @@ import 'package:todo_app_2026/core/router/app_router.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/register/register_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/bloc/switchtheme_bloc.dart';
-
+import 'package:todo_app_2026/features/tasks/presentation/blocs/tasks/tasks_bloc.dart'; // ← NOUVEAU
 
 import 'core/themes/theme_manager.dart';
 
@@ -28,11 +28,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (context) => di.sl<SwitchthemeBloc>(),
-        ),
+        BlocProvider(create: (context) => di.sl<SwitchthemeBloc>()),
         BlocProvider(create: (context) => di.sl<RegisterBloc>()),
         BlocProvider(create: (context) => di.sl<AuthBloc>()),
+        BlocProvider(create: (context) => di.sl<TasksBloc>()), // ← NOUVEAU
       ],
       child: BlocBuilder<SwitchthemeBloc, SwitchthemeState>(
         builder: (context, state) {
