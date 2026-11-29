@@ -15,6 +15,14 @@ import 'package:todo_app_2026/features/auth/presentation/blocs/auth/auth_bloc.da
 import 'package:todo_app_2026/features/auth/presentation/blocs/register/register_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/bloc/switchtheme_bloc.dart';
 import 'package:todo_app_2026/firebase_options.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/change_email.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/change_password.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/deactivate_account.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/delete_account.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/get_current_user.dart';
+import 'package:todo_app_2026/features/auth/domain/usecases/update_user.dart';
+import 'package:todo_app_2026/features/auth/presentation/blocs/profile/profile_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -33,6 +41,11 @@ Future<void> init() async {
   sl.registerLazySingleton<NetwortkInfo>(
     () => NetwortkInfoImpl(sl()),
   );
+
+  sl.registerLazySingleton<FirebaseFirestore>(
+    () => FirebaseFirestore.instance,
+  );
+
   sl.registerLazySingleton(
     () => InternetConnectionChecker.createInstance(),
   );
@@ -47,7 +60,7 @@ Future<void> init() async {
   //data: datasource
   // Datasources
   sl.registerLazySingleton<UserDataSource>(
-    () => UserDataSourceImpl(authService: sl()),
+    () => UserDataSourceImpl(authService: sl(), firestore: sl()),
   );
   //repository
   sl.registerLazySingleton<UserRepository>(
@@ -73,5 +86,22 @@ Future<void> init() async {
   //Register Bloc
   sl.registerLazySingleton(
     () => RegisterBloc(registerUserUseCase: sl()),
+  );
+    // ---- Profile ----
+  sl.registerLazySingleton(() => GetCurrentUserUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateUserUseCase(sl()));
+  sl.registerLazySingleton(() => ChangeEmailUseCase(sl()));
+  sl.registerLazySingleton(() => ChangePasswordUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteAccountUseCase(sl()));
+  sl.registerLazySingleton(() => DeactivateAccountUseCase(sl()));
+  sl.registerLazySingleton(
+    () => ProfileBloc(
+      getCurrentUserUseCase: sl(),
+      updateUserUseCase: sl(),
+      changeEmailUseCase: sl(),
+      changePasswordUseCase: sl(),
+      deleteAccountUseCase: sl(),
+      deactivateAccountUseCase: sl(),
+    ),
   );
 }

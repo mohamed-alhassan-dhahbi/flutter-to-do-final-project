@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:todo_app_2026/core/failures/profile_failures.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:todo_app_2026/core/failures/auth_failures.dart';
@@ -66,12 +65,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   String _mapLoginFailureToMessage(Failure failure) {
-    switch (failure.runtimeType) {
-      case OfflineFailure:
+    switch (failure) {
+      case OfflineFailure():
         return OFFLINE_FAILURE_MESSAGE;
+      case InvalidCredentialFailure():
+        return PROFILE_LOGIN_INVALID_CREDENTIAL;
       case SignInWrongPwdFailure():
         return LOGIN_USER_WRONG_PWD;
-      case SignInUserNotFoundFailure:
+      case SignInUserNotFoundFailure():
         return LOGIN_USER_NOT_FOUND;
       default:
         return "Erreur inconnue...";
@@ -85,10 +86,5 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       default:
         return "Erreur inconnue...";
     }
-  }
-
-  @override
-  Stream<AuthState> mapEventToState(AuthEvent event) async* {
-    // TODO: implement mapEventToState
   }
 }

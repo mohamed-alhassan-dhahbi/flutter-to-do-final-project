@@ -4,7 +4,7 @@ import 'package:todo_app_2026/core/router/app_router.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:todo_app_2026/features/auth/presentation/blocs/register/register_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/bloc/switchtheme_bloc.dart';
-
+import 'package:todo_app_2026/features/auth/presentation/blocs/profile/profile_bloc.dart';
 
 import 'core/themes/theme_manager.dart';
 
@@ -33,6 +33,7 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider(create: (context) => di.sl<RegisterBloc>()),
         BlocProvider(create: (context) => di.sl<AuthBloc>()),
+        BlocProvider(create: (context) => di.sl<ProfileBloc>()),
       ],
       child: BlocBuilder<SwitchthemeBloc, SwitchthemeState>(
         builder: (context, state) {

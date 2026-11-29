@@ -38,7 +38,7 @@ class UserModel extends UserEntity {
   factory UserModel.fromFirebaseAuth(User user) {
     return UserModel(
         uid: user.uid,
-        name: user.displayName!,
+        name: user.displayName ?? '',
         email: user.email!,
         profileURL: user.photoURL,
         password: "");
