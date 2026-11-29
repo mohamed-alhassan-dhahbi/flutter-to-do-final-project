@@ -124,3 +124,8 @@ class CategoriesBloc extends Bloc<CategoriesEvent, CategoriesState> {
     return SERVER_FAILURE_MESSAGE;
   }
 }
+
+/// Liste des catégories de l'état courant (vide tant qu'elles ne sont pas chargées).
+/// Utilisée par les écrans de tâches (sélecteur et étiquette de catégorie).
+List<CategoryEntity> categoriesFromState(CategoriesState state) =>
+    state is CategoriesLoaded ? state.categories : const <CategoryEntity>[];

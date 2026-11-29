@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todo_app_2026/core/strings/task_strings.dart';
 import 'package:todo_app_2026/core/utils/snack_bar_message.dart';
 import 'package:todo_app_2026/core/widgets/loading_widget.dart';
+import 'package:todo_app_2026/features/categories/domain/entities/category_entity.dart';
+import 'package:todo_app_2026/features/categories/presentation/blocs/categories/categories_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/tasks/tasks_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/widgets/task_form.dart';
 import 'package:todo_app_2026/features/tasks/presentation/widgets/task_screen_header.dart';
@@ -22,6 +24,7 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
   void initState() {
     super.initState();
     context.read<TasksBloc>().add(LoadTaskByIdEvent(widget.taskId));
+    context.read<CategoriesBloc>().add(LoadCategoriesEvent());
   }
 
   @override
@@ -63,13 +66,19 @@ class _EditTaskScreenState extends State<EditTaskScreen> {
                 return TaskForm(
                   initialTitle: task.title,
                   initialDescription: task.description ?? '',
+                  initialCategoryId: task.categoryId,
+                  categories: context.select<CategoriesBloc, List<CategoryEntity>>(
+                    (bloc) => categoriesFromState(bloc.state),
+                  ),
                   submitLabel: TASK_SAVE_BUTTON,
                   isLoading: state.actionStatus == TaskActionStatus.inProgress,
-                  onSubmit: (title, description) {
+                  onSubmit: (title, description, categoryId) {
                     final updated = task.copyWith(
                       title: title,
                       description: description,
                       clearDescription: description == null,
+                      categoryId: categoryId,
+                      clearCategoryId: categoryId == null,
                     );
                     context.read<TasksBloc>().add(UpdateTaskEvent(updated));
                   },

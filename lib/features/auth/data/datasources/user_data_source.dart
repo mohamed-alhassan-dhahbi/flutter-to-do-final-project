@@ -2,9 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:todo_app_2026/core/firebase/auth_service.dart';
 import 'package:todo_app_2026/features/auth/data/models/user_model.dart';
-import 'dart:convert';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:http/http.dart' as http;
 
 abstract class UserDataSource {
   Future<UserCredential> registerUser(UserModel userModel);
@@ -89,46 +86,13 @@ class UserDataSourceImpl implements UserDataSource {
     await _user.updatePhotoURL(userModel.profilURL);
   }
 
-    @override
+  @override
   Future<void> changeEmail(String newEmail, String currentPassword) async {
     // 1. check the current password
     await _reauthenticate(currentPassword);
-    final idToken = await _user.getIdToken(true);
-
-    // 2. change the email directly with the Firebase Auth REST API
-    final apiKey = Firebase.app().options.apiKey;
-    final response = await http.post(
-      Uri.parse(
-        'https://identitytoolkit.googleapis.com/v1/accounts:update?key=$apiKey',
-      ),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'idToken': idToken,
-        'email': newEmail,
-        'returnSecureToken': true,
-      }),
-    );
-
-    if (response.statusCode != 200) {
-      final String error = jsonDecode(response.body)['error']['message'];
-      final code = switch (error) {
-        'EMAIL_EXISTS' => 'email-already-in-use',
-        'INVALID_EMAIL' => 'invalid-email',
-        _ => 'operation-not-allowed',
-      };
-      throw FirebaseAuthException(code: code, message: error);
-    }
-
-    // 3. sign in again so the app gets a fresh session with the new email
-    try {
-      await authService.signInWithEmailAndPassword(
-        email: newEmail,
-        password: currentPassword,
-      );
-    } catch (_) {
-      // the email has changed: ask the user to log in again
-      await authService.signOut();
-    }
+    // 2. Firebase sends a confirmation link to the new address:
+    //    the email only changes after the user clicks on it
+    await _user.verifyBeforeUpdateEmail(newEmail);
   }
 
   @override

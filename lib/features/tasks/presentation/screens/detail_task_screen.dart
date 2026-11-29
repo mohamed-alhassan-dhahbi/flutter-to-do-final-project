@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:todo_app_2026/core/strings/task_strings.dart';
 import 'package:todo_app_2026/core/utils/snack_bar_message.dart';
 import 'package:todo_app_2026/core/widgets/loading_widget.dart';
+import 'package:todo_app_2026/features/categories/presentation/blocs/categories/categories_bloc.dart';
 import 'package:todo_app_2026/features/tasks/domain/entities/task_entity.dart';
 import 'package:todo_app_2026/features/tasks/presentation/blocs/tasks/tasks_bloc.dart';
 import 'package:todo_app_2026/features/tasks/presentation/widgets/confirm_delete_dialog.dart';
@@ -24,6 +25,7 @@ class _DetailTaskScreenState extends State<DetailTaskScreen> {
   void initState() {
     super.initState();
     context.read<TasksBloc>().add(LoadTaskByIdEvent(widget.taskId));
+    context.read<CategoriesBloc>().add(LoadCategoriesEvent());
   }
 
   String _formatDate(DateTime d) {
@@ -99,6 +101,24 @@ class _DetailTaskScreenState extends State<DetailTaskScreen> {
                       : Icons.radio_button_unchecked,
                 ),
               ),
+              if (task.categoryId != null)
+                Builder(
+                  builder: (context) {
+                    final category = categoriesFromState(
+                      context.watch<CategoriesBloc>().state,
+                    ).where((c) => c.id == task.categoryId).firstOrNull;
+                    if (category == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Chip(
+                        label: Text(category.name),
+                        avatar: CircleAvatar(
+                          backgroundColor: Color(category.colorValue),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               const SizedBox(height: 12),
               Text(task.title, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 8),

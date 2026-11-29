@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:todo_app_2026/features/categories/domain/entities/category_entity.dart';
 import 'package:todo_app_2026/features/tasks/domain/entities/task_entity.dart';
 
 /// Une ligne de la liste des tâches.
 class TaskTile extends StatelessWidget {
   final TaskEntity task;
+  final CategoryEntity? category;
   final VoidCallback onTap;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
@@ -12,6 +14,7 @@ class TaskTile extends StatelessWidget {
   const TaskTile({
     super.key,
     required this.task,
+    this.category,
     required this.onTap,
     required this.onToggle,
     required this.onEdit,
@@ -38,9 +41,34 @@ class TaskTile extends StatelessWidget {
                 )
               : null,
         ),
-        subtitle: (description != null && description.isNotEmpty)
-            ? Text(description, maxLines: 2, overflow: TextOverflow.ellipsis)
-            : null,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (description != null && description.isNotEmpty)
+              Text(description, maxLines: 2, overflow: TextOverflow.ellipsis),
+            if (category != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      radius: 6,
+                      backgroundColor: Color(category!.colorValue),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        category!.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

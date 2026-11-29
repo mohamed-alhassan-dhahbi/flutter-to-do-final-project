@@ -33,6 +33,8 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => di.sl<SwitchthemeBloc>()),
         BlocProvider(create: (context) => di.sl<RegisterBloc>()),
         BlocProvider(create: (context) => di.sl<AuthBloc>()),
+        BlocProvider(create: (context) => di.sl<TasksBloc>()), // Tâches (étudiant B)
+        BlocProvider(create: (context) => di.sl<ProfileBloc>()), // Profil (étudiant A)
         BlocProvider(create: (context) => di.sl<CategoriesBloc>()), // Catégories (étudiante C)
       ],
       child: BlocBuilder<SwitchthemeBloc, SwitchthemeState>(

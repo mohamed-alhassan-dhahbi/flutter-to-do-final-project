@@ -39,9 +39,7 @@ flutter:
     - family: Montserrat
       fonts:
         - asset: assets/fonts/Montserrat-Regular.ttf
-        # Vérifiez que le nom du fichier est exactement Montserrat-Light.ttf
-        # (ou Montserrat-light.ttf) : Linux et macOS sont sensibles à la casse.
-        - asset: assets/fonts/Montserrat-light.ttf
+        - asset: assets/fonts/Montserrat-Light.ttf
         - asset: assets/fonts/Montserrat-Medium.ttf
         - asset: assets/fonts/Montserrat-Bold.ttf
         - asset: assets/fonts/Montserrat-SemiBold.ttf
